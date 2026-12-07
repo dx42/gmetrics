@@ -49,6 +49,40 @@ test {
     useJUnitPlatform()
 }
 
+// Run the same tests against Groovy 5 (which requires Java 11+).
+// Classes are still compiled against Groovy 4 / Java 8, matching how the published jar is used with Groovy 5.
+def groovy5Version = '5.1.4'
+
+configurations {
+    groovy5TestRuntimeClasspath {
+        extendsFrom testRuntimeClasspath
+        canBeConsumed = false
+        canBeResolved = true
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == 'org.apache.groovy') {
+                details.useVersion groovy5Version
+                details.because 'Testing against Groovy 5'
+            }
+        }
+    }
+}
+
+def testGroovy5 = tasks.register('testGroovy5', Test) {
+    description = 'Runs the unit tests against Groovy 5.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.output + sourceSets.main.output + configurations.groovy5TestRuntimeClasspath
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+    useJUnitPlatform()
+    shouldRunAfter test
+}
+
+tasks.named('check') {
+    dependsOn testGroovy5
+}
+
 java {
     withSourcesJar()
 }
