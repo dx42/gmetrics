@@ -162,7 +162,9 @@ class XmlReportWriter extends AbstractReportWriter {
         def metrics = metricSet.metrics.findAll { metric -> includesMetric(metric) }
         def sortedMetrics = metrics.toList().sort { metric -> metric.name }
         return {
-            Metrics {
+            // Call the builder explicitly: on Groovy 6, a bare "Metrics" call resolves to the
+            // write-only "metrics" property (setMetrics() from the MetricsCriteriaFilter mixin)
+            delegate.Metrics {
                 sortedMetrics.each { Metric metric ->
                     def description = getDescriptionForMetric(metric)
                     Metric(name:metric.name) {
