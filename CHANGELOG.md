@@ -2,8 +2,9 @@
 
 TODO Version 3.1.0 (???)
 -------------------------------------------------------------------------------------------
- - #33: Update build and CI to run against Groovy 4 and Groovy 5.
+ - #33: Update build and CI to run against Groovy 4, Groovy 5 and Groovy 6.
  - #34: `XmlReportWriter`: Fix "Cannot read write-only property: metrics" error on Groovy 6.x.
+ - #33: Use the Groovy 4 build of CodeNarc (`3.7.0-groovy-4.0`) for tests.
 
 
 Version 3.0.0 (Jan 2026)
