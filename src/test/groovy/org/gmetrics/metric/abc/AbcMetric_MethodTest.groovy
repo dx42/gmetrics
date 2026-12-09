@@ -274,6 +274,49 @@ class AbcMetric_MethodTest extends AbstractAbcMetricTest {
     }
 
     @Test
+	void testCalculate_CountsConditionsForSwitchExpressionWithDefault() {
+        final SOURCE = """
+            def myMethod(x) {
+                return switch(x) {
+                    case 1 -> 'a'
+                    case 2, 3 -> { yield 'b' }
+                    default -> 'c'
+                }
+            }
+        """
+        // Known limitation (#35): on Groovy 6+, the 'default' of a switch expression is not counted
+        def expectedConditions = isSwitchExpressionNodeAvailable() ? 3 : 4
+        assertCalculateForMethod(SOURCE, [0, 0, expectedConditions])
+    }
+
+    @Test
+	void testCalculate_CountsConditionsForSwitchExpressionWithNoDefault() {
+        final SOURCE = """
+            def myMethod(x) {
+                return switch(x) {
+                    case 1 -> 'a'
+                    case 2 -> 'b'
+                }
+            }
+        """
+        assertCalculateForMethod(SOURCE, [0, 0, 2])
+    }
+
+    @Test
+	void testCalculate_SwitchExpressionAssignedToVariable() {
+        final SOURCE = """
+            def myMethod(x) {
+                def result = switch(x) {
+                    case 1 -> 'a'
+                    case 2 -> 'b'
+                }
+                return result
+            }
+        """
+        assertCalculateForMethod(SOURCE, [1, 0, 2])
+    }
+
+    @Test
 	void testCalculate_CountsConditionsForTryWithCatch() {
         final SOURCE = """
             def myMethod() {
@@ -406,6 +449,17 @@ class AbcMetric_MethodTest extends AbstractAbcMetricTest {
     private void assertCalculateForConstructor(String source, List expectedValues) {
         def result = calculateForConstructor(source)
         AbcTestUtil.assertEquals(result, expectedValues)
+    }
+
+    // Groovy 6 has a separate SwitchExpression AST node; Groovy 4 and 5 do not
+    private static boolean isSwitchExpressionNodeAvailable() {
+        try {
+            org.codehaus.groovy.ast.ASTNode.classLoader.loadClass('org.codehaus.groovy.ast.expr.SwitchExpression')
+            return true
+        }
+        catch (ClassNotFoundException e) {
+            return false
+        }
     }
 
 }

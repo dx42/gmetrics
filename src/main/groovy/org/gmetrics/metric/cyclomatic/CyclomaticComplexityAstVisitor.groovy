@@ -65,9 +65,14 @@ class CyclomaticComplexityAstVisitor extends AbstractAstVisitor {
         super.visitForLoop(forLoop)
     }
 
-    void visitSwitch(SwitchStatement statement) {
-        complexity += statement.caseStatements.size()
-        super.visitSwitch(statement)
+    // Count each case as it is visited, rather than in visitSwitch(), so that the cases of
+    // a switch expression are counted too. Groovy 4 and 5 turn a switch expression into a
+    // SwitchStatement, but Groovy 6 has a separate SwitchExpression node, visited through
+    // visitSwitchExpression(), which does not call visitSwitch(). It does visit each case.
+    @Override
+    void visitCaseStatement(CaseStatement statement) {
+        complexity++
+        super.visitCaseStatement(statement)
     }
 
     void visitCatchStatement(CatchStatement statement) {

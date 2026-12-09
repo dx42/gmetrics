@@ -65,7 +65,9 @@ class AbcAstVisitor extends AbstractAstVisitor {
     }
 
     void visitMethodCallExpression(MethodCallExpression call)  {
-        numberOfBranches ++
+        if (!isGeneratedSwitchExpressionCall(call)) {
+            numberOfBranches ++
+        }
         super.visitMethodCallExpression(call)
     }
 
@@ -87,12 +89,28 @@ class AbcAstVisitor extends AbstractAstVisitor {
         super.visitIfElse(ifElse)
     }
 
+    // KNOWN LIMITATION (#35): On Groovy 6+, the 'default' of a switch *expression* is not counted.
+    // Groovy 4 and 5 turn a switch expression into a SwitchStatement, so it comes through here.
+    // Groovy 6 has a separate SwitchExpression node, visited through visitSwitchExpression(),
+    // which does not call this method. Its cases are still counted, in visitCaseStatement(),
+    // but its default arrives as an ordinary statement that cannot be recognized.
+    // GMetrics compiles against Groovy 4, which has no SwitchExpression class, so this visitor
+    // cannot override visitSwitchExpression(). Once the project builds against Groovy 6 or later,
+    // override visitSwitchExpression(SwitchExpression) here, count its defaultStatement the same
+    // way, and remove the note in docs/metrics/AbcMetric.md and in CLAUDE.md.
     void visitSwitch(SwitchStatement statement) {
-        numberOfConditions += statement.caseStatements.size()
         if (isNotEmptyStatement(statement.defaultStatement)) {
             numberOfConditions ++
         }
         super.visitSwitch(statement)
+    }
+
+    // Count each case as it is visited, rather than in visitSwitch(), so that the cases of
+    // a Groovy 6 switch expression are counted too (see above).
+    @Override
+    void visitCaseStatement(CaseStatement statement) {
+        numberOfConditions ++
+        super.visitCaseStatement(statement)
     }
 
     void visitTryCatchFinally(TryCatchStatement statement) {
@@ -174,6 +192,26 @@ class AbcAstVisitor extends AbstractAstVisitor {
     private boolean isFinalVariableDeclaration(expression) {
         return expression instanceof DeclarationExpression &&
             AstUtil.isFinalVariable(expression, sourceCode)
+    }
+
+    /**
+     * Groovy 4 and 5 turn a switch expression into a closure holding a switch statement,
+     * then call it, e.g. <code>{ def __$$sev0 = x; switch (__$$sev0) { ... } }.call()</code>.
+     * That call is not in the source code, so it should not count as a branch.
+     */
+    private boolean isGeneratedSwitchExpressionCall(MethodCallExpression call) {
+        if (call.methodAsString != 'call' || !(call.objectExpression instanceof ClosureExpression)) {
+            return false
+        }
+        def code = call.objectExpression.code
+        def firstStatement = code instanceof BlockStatement && code.statements ? code.statements[0] : null
+        if (!(firstStatement instanceof ExpressionStatement) || !(firstStatement.expression instanceof DeclarationExpression)) {
+            return false
+        }
+        def declaration = firstStatement.expression
+        return isSynthetic(declaration) &&
+            declaration.leftExpression instanceof VariableExpression &&
+            declaration.leftExpression.name.startsWith('__$$sev')
     }
 
     private boolean isNotEmptyStatement(Statement statement) {

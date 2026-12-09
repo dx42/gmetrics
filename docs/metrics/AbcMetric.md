@@ -39,6 +39,12 @@
 
  * If a class field is initialized to a Closure (ClosureExpression), then that Closure is analyzed just like a method.
 
+ * The `case` and `default` keywords are counted the same way in a `switch` statement and in a
+   `switch` expression (e.g. `def size = switch (x) { case 1 -> 'small'; default -> 'large' }`),
+   with one known limitation: when GMetrics runs with **Groovy 6 or later**, the `default` of a
+   `switch` *expression* is not counted, so the condition count for that method is one lower than
+   with Groovy 4 or 5. The cases are still counted, and `switch` statements are not affected.
+
 
 ## Guidelines for Interpreting ABC Metric Values
 

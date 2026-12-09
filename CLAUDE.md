@@ -15,6 +15,8 @@ Calculates and reports size and complexity metrics for Groovy source code. Writt
 - Java 8 runtime support is deliberate: the toolchain is Java 8, and `test` runs on Java 8. Do not raise it or add dependencies that need Java 11+ (for example JUnit 6) without asking. Building on 17 with Java 8 bytecode is not a substitute, because Groovy does not catch calls to newer JDK APIs at compile time.
 - Code compiles against Groovy 4 (version in `build.gradle`). The Groovy 5 and 6 test versions are in `additionalGroovyVersions` in `build.gradle`; adding an entry there adds a `testGroovyN` task (and needs a matching CI step).
 - CodeNarc (test only) must be a `-groovy-4.0` build: the plain CodeNarc 3.x jars are compiled for Groovy 3 and fail on Groovy 6. CodeNarc 4.x needs Java 11.
+- Some AST handling is limited by compiling against Groovy 4. When the base Groovy version is raised, resolve these:
+  - #35: Groovy 6 has a `SwitchExpression` AST node that the visitors cannot override `visitSwitchExpression()` for, so `AbcAstVisitor` does not count the `default` of a switch expression on Groovy 6+. Once building against Groovy 6+, override it there (see the comment on `visitSwitch()`), and remove the limitation note in `docs/metrics/AbcMetric.md` and the version-dependent expectation in `AbcMetric_MethodTest`.
 - Gradle 9 itself needs Java 17+. In IntelliJ, set the Gradle JVM to 17+; with Java 8 the sync fails and running tests reports "No junit.jar".
 
 ## Conventions

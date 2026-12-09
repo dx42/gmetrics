@@ -167,6 +167,34 @@ class CyclomaticComplexityMetric_MethodTest extends AbstractMetricTestCase {
     }
 
     @Test
+	void testCalculate_IncrementsForEachCaseInSwitchExpression() {
+        final SOURCE = """
+            def myMethod(x) {
+                return switch(x) {
+                    case 1 -> 'a'
+                    case 2, 3 -> { yield 'b' }
+                    default -> 'c'
+                }
+            }
+        """
+        assert calculateForMethod(SOURCE) == 4
+    }
+
+    @Test
+	void testCalculate_IncrementsForEachCaseInSwitchExpressionAssignedToVariable() {
+        final SOURCE = """
+            def myMethod(x) {
+                def result = switch(x) {
+                    case 1 -> 'a'
+                    case 2 -> 'b'
+                }
+                return result
+            }
+        """
+        assert calculateForMethod(SOURCE) == 3
+    }
+
+    @Test
 	void testCalculate_IncrementsForEach_Catch() {
         final SOURCE = """
             def myMethod() {
