@@ -18,6 +18,7 @@ package org.gmetrics.metric.linecount
 import org.codehaus.groovy.ast.MethodNode
 import org.codehaus.groovy.ast.expr.ClosureExpression
 import org.gmetrics.metric.AbstractAstVisitor
+import org.gmetrics.util.AstUtil
 
 /**
  * AST Visitor for calculating the lines of code for a method or closure field.
@@ -29,7 +30,7 @@ class MethodLineCountAstVisitor extends AbstractAstVisitor {
     int numberOfLinesInClosure
 
     void visitMethod(MethodNode methodNode) {
-        if (methodNode.lineNumber >= 0 && !methodNode.isAbstract()) {
+        if (methodNode.lineNumber >= 0 && !AstUtil.isAbstractMethod(methodNode)) {
             numberOfLinesInMethod = methodNode.lastLineNumber - methodNode.lineNumber + 1
         }
         super.visitMethod(methodNode)

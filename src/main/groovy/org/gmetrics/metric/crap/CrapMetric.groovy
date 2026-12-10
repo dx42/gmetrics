@@ -18,6 +18,7 @@ package org.gmetrics.metric.crap
 import org.codehaus.groovy.ast.MethodNode
 import org.codehaus.groovy.ast.expr.ClosureExpression
 import org.gmetrics.metric.AbstractMethodMetric
+import org.gmetrics.util.AstUtil
 import org.gmetrics.metric.MetricLevel
 import org.gmetrics.metric.cyclomatic.CyclomaticComplexityMetric
 import org.gmetrics.result.MetricResult
@@ -51,7 +52,7 @@ class CrapMetric extends AbstractMethodMetric {
         assert coverageMetric
         assert complexityMetric
 
-        if (methodNode.isAbstract() || methodNode.lineNumber < 0) {
+        if (AstUtil.isAbstractMethod(methodNode) || methodNode.lineNumber < 0) {
             return null
         }
 

@@ -43,7 +43,7 @@ class AbcAstVisitor extends AbstractAstVisitor {
     private boolean visited = false
 
     void visitMethod(MethodNode methodNode) {
-        if (!isSyntheticNonRunMethod(methodNode)  && !methodNode.isAbstract()) {
+        if (!isSyntheticNonRunMethod(methodNode)  && !AstUtil.isAbstractMethod(methodNode)) {
             this.visited = true
             super.visitMethod(methodNode)
         }

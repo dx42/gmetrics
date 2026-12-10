@@ -54,6 +54,22 @@ class CyclomaticComplexityMetric_ClassTest extends AbstractMetricTestCase {
     }
 
     @Test
+	void testApplyToClass_InterfaceWithDefaultAndPrivateMethods() {
+        final SOURCE = """
+            interface MyInterface {
+                String name()
+                default String greet() {
+                    return 'Hi ' + decorate(name())
+                }
+                private String decorate(String text) {
+                    return text ? text.toUpperCase() : 'nobody'
+                }
+            }
+        """
+        assertApplyToClass(SOURCE, 3, 1.5, [greet:1, decorate:2])
+    }
+
+    @Test
 	void testApplyToClass_IgnoresSyntheticNonRunMethods() {
         final SOURCE = """
             println 123     // this is a script; will generate main() and run() methods

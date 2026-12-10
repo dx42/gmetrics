@@ -73,6 +73,24 @@ abstract class AbstractCommonMethodMetricTestCase extends AbstractCommonMetricTe
     }
 
     @Test
+	void testApplyToClass_InterfaceWithDefaultAndPrivateMethods_IncludesThoseMethods() {
+        final SOURCE = """
+            interface MyInterface {
+                String name()
+                default String greet() {
+                    return 'Hi ' + decorate(name())
+                }
+                private String decorate(String text) {
+                    return text ? text.toUpperCase() : 'nobody'
+                }
+            }
+        """
+        def results = applyToClass(SOURCE)
+        assert results
+        assert results.methodMetricResults.keySet()*.methodName.sort() == ['decorate', 'greet']
+    }
+
+    @Test
 	void testApplyToClass_IncludeClosureFieldsIsFalse_ReturnsNull() {
         final SOURCE = """
             class MyClass {

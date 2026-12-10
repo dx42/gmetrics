@@ -47,6 +47,17 @@ class AstUtil {
     }
 
     /**
+     * Return true only if the specified method is abstract, meaning it has no body.
+     * Use this rather than MethodNode.isAbstract(): Groovy 4 parses an interface that has default or
+     * private methods as a trait, and marks its private methods abstract even though they have a body.
+     * @param methodNode - the MethodNode
+     * @return true if the method is abstract; otherwise return false
+     */
+    static boolean isAbstractMethod(MethodNode methodNode) {
+        return methodNode.isAbstract() && methodNode.code == null
+    }
+
+    /**
      * Return true only if the specified FieldNode has an initial expression that is a Closure
      * @param fieldNode - the FieldNode
      * @return true if the field is a Closure field; otherwise return false

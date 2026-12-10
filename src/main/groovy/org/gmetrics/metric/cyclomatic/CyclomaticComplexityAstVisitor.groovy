@@ -22,6 +22,7 @@ import org.codehaus.groovy.ast.expr.PropertyExpression
 import org.codehaus.groovy.ast.expr.TernaryExpression
 import org.codehaus.groovy.ast.stmt.*
 import org.gmetrics.metric.AbstractAstVisitor
+import org.gmetrics.util.AstUtil
 
 /**
  * AST Visitor for calculating the Cyclomatic Complexity for a method or closure field.
@@ -36,7 +37,7 @@ class CyclomaticComplexityAstVisitor extends AbstractAstVisitor {
     Integer complexity = 1
 
     void visitMethod(MethodNode methodNode) {
-        if (methodNode.isAbstract() || isSyntheticNonRunMethod(methodNode) ) {
+        if (AstUtil.isAbstractMethod(methodNode) || isSyntheticNonRunMethod(methodNode) ) {
             complexity = null
         }
         else {

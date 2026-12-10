@@ -159,7 +159,7 @@ abstract class AbstractCoberturaCoverageMetric extends AbstractMetric implements
 
         def methodsPlusConstructors = classNode.getMethods() + classNode.getDeclaredConstructors()
         def validMethods = methodsPlusConstructors.findAll { methodNode ->
-            !methodNode.isAbstract() && !AstUtil.isFromGeneratedSourceCode(methodNode)
+            !AstUtil.isAbstractMethod(methodNode) && !AstUtil.isFromGeneratedSourceCode(methodNode)
         }
         validMethods.each { methodNode ->
             def metricResult = calculateMethodResult(methodNode, classXmlElement)

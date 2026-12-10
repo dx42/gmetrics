@@ -57,10 +57,11 @@ abstract class AbstractMethodMetric extends AbstractMetric implements MethodMetr
     protected ClassMetricResult calculateForClass(ClassNode classNode, SourceCode sourceCode) {
         Map<MethodKey, MetricResult> childMetricResults = [:]
 
-        if (isNotAnInterface(classNode)) {
-            addMethodsToMetricResults(sourceCode, classNode, childMetricResults)
-            addClosureFieldsToMetricResults(sourceCode, classNode, childMetricResults)
-        }
+        // Interfaces are included, for their default and private methods (#35). Groovy 4 parses an
+        // interface that has those as a trait, but Groovy 5+ parses it as an interface.
+        // Abstract methods, including the other methods of an interface, produce no results.
+        addMethodsToMetricResults(sourceCode, classNode, childMetricResults)
+        addClosureFieldsToMetricResults(sourceCode, classNode, childMetricResults)
 
         if (childMetricResults.isEmpty()) {
             return null
