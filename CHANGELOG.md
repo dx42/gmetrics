@@ -10,6 +10,7 @@ TODO Version 3.1.0 (???)
  - #35: `AbcMetric`, `CyclomaticComplexityMetric`, `MethodLineCountMetric`, `CrapMetric`, `CoberturaLineCoverageMetric` and `CoberturaBranchCoverageMetric`: Calculate the metric for the compact constructor of a record, e.g. `record Point(int x) { Point { assert x >= 0 } }`, as a constructor taking the record components. `MethodCountMetric`: Count the compact constructor. It was skipped because Groovy does not parse it as a constructor.
  - #35: `CyclomaticComplexityMetric` and `AbcMetric`: Treat the `==>` implication operator (Groovy 5+) like `&&` and `||`.
  - #35: `ClassLineCountMetric`: Do not report a value (it was 1) for a script file that declares a `main()` method on Groovy 5+, which Groovy parses as a class with no line number.
+ - #36: Normalize line endings of all text files to LF, and add a `.gitattributes` file to keep them that way (`gradlew.bat` stays CRLF).
 
 
 Version 3.0.0 (Jan 2026)
