@@ -15,7 +15,10 @@
  */
 package org.gmetrics.metric.cyclomatic
 
+import static org.junit.jupiter.api.Assumptions.assumeFalse
+
 import org.gmetrics.metric.AbstractMetricTestCase
+import org.gmetrics.util.GroovyVersion
 import org.junit.jupiter.api.Test
 
 /**
@@ -221,6 +224,18 @@ class CyclomaticComplexityMetric_MethodTest extends AbstractMetricTestCase {
             }
         """
         assert calculateForMethod(SOURCE) == 3
+    }
+
+    @Test
+	void testCalculate_IncrementsForEach_Implication() {
+        assumeFalse(GroovyVersion.isGroovyVersion4(), 'The ==> operator requires Groovy 5+')
+        final SOURCE = """
+            def myMethod() {
+                valid = ready ==> loaded            // +1
+                safe = x > 0 ==> (y && z)           // +2
+            }
+        """
+        assert calculateForMethod(SOURCE) == 4
     }
 
     @Test

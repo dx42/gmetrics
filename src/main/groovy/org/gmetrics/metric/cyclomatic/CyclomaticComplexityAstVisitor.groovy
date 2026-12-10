@@ -33,7 +33,7 @@ import org.gmetrics.util.AstUtil
  */
 class CyclomaticComplexityAstVisitor extends AbstractAstVisitor {
 
-    private static final BOOLEAN_LOGIC_OPERATIONS = ['&&', '||']
+    private static final BOOLEAN_LOGIC_OPERATIONS = ['&&', '||', '==>']      // '==>' (implication) is Groovy 5+
     Integer complexity = 1
 
     void visitMethod(MethodNode methodNode) {

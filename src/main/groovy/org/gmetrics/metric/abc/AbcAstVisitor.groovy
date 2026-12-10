@@ -35,7 +35,7 @@ class AbcAstVisitor extends AbstractAstVisitor {
     private static final ASSIGNMENT_OPERATIONS =
         ['=', '++', '--', '+=', '-=', '/=', '*=', '%=', '<<=', '>>=', '>>>=', '&=', '|=', '^=', '?=']
     private static final COMPARISON_OPERATIONS = ['<', '>', '>=', '<=', '==', '!=', '<=>', '=~', '==~', '===', '!==', 'in', '!in', 'instanceof', '!instanceof']
-    private static final BOOLEAN_LOGIC_OPERATIONS = ['&&', '||']
+    private static final BOOLEAN_LOGIC_OPERATIONS = ['&&', '||', '==>']      // '==>' (implication) is Groovy 5+
 
     int numberOfAssignments = 0
     int numberOfBranches = 0

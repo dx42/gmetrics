@@ -30,7 +30,8 @@
 
  * Add one to the condition count for each unary conditional expression.
    These are cases where a single variable/field/value is treated as a boolean value.
-   Examples include `if (x)` and `return !ready`.
+   Examples include `if (x)` and `return !ready`, and each single-variable operand of
+   `&&`, `||` or `==>` (implication, Groovy 5+), e.g. both `x` and `y` in `x && y`.
 
 
 ## Additional notes

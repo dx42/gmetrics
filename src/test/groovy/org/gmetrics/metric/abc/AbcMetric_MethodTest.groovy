@@ -15,6 +15,9 @@
  */
 package org.gmetrics.metric.abc
 
+import static org.junit.jupiter.api.Assumptions.assumeFalse
+
+import org.gmetrics.util.GroovyVersion
 import org.junit.jupiter.api.Test
 
 /**
@@ -386,6 +389,18 @@ class AbcMetric_MethodTest extends AbstractAbcMetricTest {
             }
         """
         assertCalculateForMethod(SOURCE, [0, 0, 4])
+    }
+
+    @Test
+	void testCalculate_CountsConditionsForImplication() {
+        assumeFalse(GroovyVersion.isGroovyVersion4(), 'The ==> operator requires Groovy 5+')
+        final SOURCE = """
+            def myMethod() {
+                def valid = ready ==> loaded        // A=1, C=2
+                return x > 0 ==> done               // C=2
+            }
+        """
+        assertCalculateForMethod(SOURCE, [1, 0, 4])
     }
 
     @Test

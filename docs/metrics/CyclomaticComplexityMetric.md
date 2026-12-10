@@ -17,7 +17,7 @@
    * `for` statement
    * `case` statement
    * `catch` statement
-   * `&&` and `||` boolean operations
+   * `&&`, `||` and `==>` (implication, Groovy 5+) boolean operations
    * `?:` ternary operator and `?:` *Elvis* operator
    * `?=` *Elvis* assignment
    * `?.` null-check operator
