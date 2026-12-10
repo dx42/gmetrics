@@ -103,6 +103,10 @@ abstract class AbstractMethodMetric extends AbstractMetric implements MethodMetr
 
     private void addMethodsToMetricResults(SourceCode sourceCode, ClassNode classNode, Map childMetricResults) {
         def methodsPlusConstructors = classNode.getMethods() + classNode.getDeclaredConstructors()
+        def compactConstructor = AstUtil.findCompactConstructor(classNode)
+        if (compactConstructor) {
+            methodsPlusConstructors << compactConstructor
+        }
 
         methodsPlusConstructors.each {methodNode ->
             def methodResult = calculate(methodNode, sourceCode)

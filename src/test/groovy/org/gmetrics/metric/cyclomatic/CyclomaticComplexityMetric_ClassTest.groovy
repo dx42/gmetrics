@@ -70,6 +70,21 @@ class CyclomaticComplexityMetric_ClassTest extends AbstractMetricTestCase {
     }
 
     @Test
+	void testApplyToClass_RecordWithCompactConstructor() {
+        final SOURCE = """
+            record Point(int x, int y) {
+                Point {
+                    if (x < 0) {
+                        throw new IllegalArgumentException('negative')
+                    }
+                }
+                int sum() { x + y }
+            }
+        """
+        assertApplyToClass(SOURCE, 3, 1.5, [['<init>', 'int']:2, sum:1])
+    }
+
+    @Test
 	void testApplyToClass_IgnoresSyntheticNonRunMethods() {
         final SOURCE = """
             println 123     // this is a script; will generate main() and run() methods

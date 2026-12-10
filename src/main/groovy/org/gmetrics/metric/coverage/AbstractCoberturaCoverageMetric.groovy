@@ -158,6 +158,10 @@ abstract class AbstractCoberturaCoverageMetric extends AbstractMetric implements
         Map<MethodKey, MetricResult> childMetricResults = [:]
 
         def methodsPlusConstructors = classNode.getMethods() + classNode.getDeclaredConstructors()
+        def compactConstructor = AstUtil.findCompactConstructor(classNode)
+        if (compactConstructor) {
+            methodsPlusConstructors << compactConstructor
+        }
         def validMethods = methodsPlusConstructors.findAll { methodNode ->
             !AstUtil.isAbstractMethod(methodNode) && !AstUtil.isFromGeneratedSourceCode(methodNode)
         }

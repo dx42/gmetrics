@@ -116,6 +116,29 @@ class MethodCountMetricTest extends AbstractMetricTestCase {
     }
 
     @Test
+	void testApplyToClass_RecordWithCompactConstructor() {
+        final SOURCE = """
+            record Point(int x, int y) {
+                Point {
+                    assert x >= 0
+                }
+                int sum() { x + y }
+            }
+        """
+        assertApplyToClass(SOURCE, 2, 2)
+    }
+
+    @Test
+	void testApplyToClass_RecordWithoutCompactConstructor() {
+        final SOURCE = """
+            record Point(int x, int y) {
+                int sum() { x + y }
+            }
+        """
+        assertApplyToClass(SOURCE, 1, 1)
+    }
+
+    @Test
 	void testApplyToClass_Interface() {
         final SOURCE = """
             interface MyInterface {

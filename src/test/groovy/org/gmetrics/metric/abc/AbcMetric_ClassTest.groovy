@@ -54,6 +54,20 @@ class AbcMetric_ClassTest extends AbstractAbcMetricTest {
     }
 
     @Test
+	void testApplyToClass_RecordWithCompactConstructor() {
+        final SOURCE = """
+            record Point(int x, int y) {
+                Point {
+                    if (x < 0) {                                            // C=1
+                        throw new IllegalArgumentException('negative')      // B=1
+                    }
+                }
+            }
+        """
+        assertApplyToClass(SOURCE, [0, 1, 1], [0, 1, 1], [['<init>', 'int']:[0, 1, 1]])
+    }
+
+    @Test
 	void testApplyToClass_IgnoresSyntheticMethods() {
         final SOURCE = """
             println 123     // this is a script; will generate main() and run() methods

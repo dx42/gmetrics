@@ -52,6 +52,21 @@ class MethodLineCountMetric_ClassTest extends AbstractMetricTestCase {
     }
 
     @Test
+	void testApplyToClass_RecordWithCompactConstructor() {
+        final SOURCE = """
+            record Point(int x, int y) {
+                Point {
+                    if (x < 0) {
+                        throw new IllegalArgumentException('negative')
+                    }
+                }
+                int sum() { x + y }
+            }
+        """
+        assertApplyToClass(SOURCE, 6, 3, [['<init>', 'int']:5, sum:1])
+    }
+
+    @Test
 	void testApplyToClass_IgnoresSyntheticMethods() {
         final SOURCE = """
             println 123     // this is a script; will generate main() and run() methods

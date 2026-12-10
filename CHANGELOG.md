@@ -7,6 +7,7 @@ TODO Version 3.1.0 (???)
  - #33: Use the Groovy 4 build of CodeNarc (`3.7.0-groovy-4.0`) for tests.
  - #35: `CyclomaticComplexityMetric` and `AbcMetric`: Count the cases of a `switch` expression on Groovy 6 (they were not counted). `AbcMetric`: Do not count the call generated for a `switch` expression on Groovy 4 and 5 as a branch. Known limitation: on Groovy 6+, `AbcMetric` does not count the `default` of a `switch` expression.
  - #35: `AbcMetric`, `CyclomaticComplexityMetric`, `MethodLineCountMetric` and `CrapMetric`: Calculate the metric for the `default` and `private` methods of an interface. On Groovy 5+ these interfaces were skipped. On Groovy 4 their `private` methods were skipped.
+ - #35: `AbcMetric`, `CyclomaticComplexityMetric`, `MethodLineCountMetric`, `CrapMetric`, `CoberturaLineCoverageMetric` and `CoberturaBranchCoverageMetric`: Calculate the metric for the compact constructor of a record, e.g. `record Point(int x) { Point { assert x >= 0 } }`, as a constructor taking the record components. `MethodCountMetric`: Count the compact constructor. It was skipped because Groovy does not parse it as a constructor.
 
 
 Version 3.0.0 (Jan 2026)

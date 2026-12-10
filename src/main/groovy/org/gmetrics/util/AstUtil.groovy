@@ -32,6 +32,9 @@ import org.codehaus.groovy.ast.expr.ArrayExpression
 import org.codehaus.groovy.ast.FieldNode
 import org.codehaus.groovy.ast.expr.ClosureExpression
 import org.codehaus.groovy.ast.MethodNode
+import org.codehaus.groovy.ast.ConstructorNode
+import org.codehaus.groovy.ast.Parameter
+import java.lang.reflect.Modifier
 
 /**
  * Contains static utility methods related to Groovy AST.
@@ -55,6 +58,37 @@ class AstUtil {
      */
     static boolean isAbstractMethod(MethodNode methodNode) {
         return methodNode.isAbstract() && methodNode.code == null
+    }
+
+    /**
+     * Return a ConstructorNode representing the compact constructor of a record, e.g.
+     * <code>record Point(int x, int y) { Point { assert x >= 0 } }</code>, or null if there is none.
+     * <p/>
+     * Groovy does not parse a compact constructor as a constructor: it moves the body into a closure
+     * in a generated <code>@TupleConstructor(pre = { ... })</code> annotation. The returned node is
+     * not part of the AST. It has the record components as its parameters (the signature of the
+     * canonical constructor the compact constructor becomes), the compact constructor body as its
+     * code, and the source position of that body.
+     * @param classNode - the ClassNode
+     * @return a ConstructorNode for the compact constructor; or null if there is none
+     */
+    static ConstructorNode findCompactConstructor(ClassNode classNode) {
+        if (!classNode.annotations.find { annotation -> annotation.classNode.name == 'groovy.transform.RecordType' }) {
+            return null
+        }
+        def tupleConstructor = classNode.annotations.find { annotation ->
+            annotation.classNode.name == 'groovy.transform.TupleConstructor' && isFromGeneratedSourceCode(annotation)
+        }
+        def pre = tupleConstructor?.getMember('pre')
+        if (!(pre instanceof ClosureExpression) || pre.code == null || isFromGeneratedSourceCode(pre.code)) {
+            return null
+        }
+        def recordComponents = classNode.properties.findAll { propertyNode -> !propertyNode.static }
+        Parameter[] parameters = recordComponents.collect { propertyNode -> new Parameter(propertyNode.type, propertyNode.name) }
+        def constructorNode = new ConstructorNode(Modifier.PUBLIC, parameters, ClassNode.EMPTY_ARRAY, pre.code)
+        constructorNode.declaringClass = classNode
+        constructorNode.setSourcePosition(pre.code)
+        return constructorNode
     }
 
     /**

@@ -91,6 +91,23 @@ abstract class AbstractCommonMethodMetricTestCase extends AbstractCommonMetricTe
     }
 
     @Test
+	void testApplyToClass_RecordWithCompactConstructor_IncludesCompactConstructor() {
+        final SOURCE = """
+            record Point(int x, int y) {
+                Point {
+                    if (x < 0) {
+                        throw new IllegalArgumentException('negative')
+                    }
+                }
+                int sum() { x + y }
+            }
+        """
+        def results = applyToClass(SOURCE)
+        assert results
+        assert results.methodMetricResults.keySet()*.methodName.sort() == ['<init>', 'sum']
+    }
+
+    @Test
 	void testApplyToClass_IncludeClosureFieldsIsFalse_ReturnsNull() {
         final SOURCE = """
             class MyClass {

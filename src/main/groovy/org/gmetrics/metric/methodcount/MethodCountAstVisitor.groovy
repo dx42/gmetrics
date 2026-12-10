@@ -37,6 +37,7 @@ class MethodCountAstVisitor extends AbstractAstVisitor {
         if (classNode.lineNumber >= 0) {
             numberOfMethods += classNode.methods?.size() ?: 0
             numberOfMethods += classNode.declaredConstructors?.size() ?: 0
+            numberOfMethods += AstUtil.findCompactConstructor(classNode) ? 1 : 0
             numberOfMethods += classNode.fields.findAll { AstUtil.isClosureField(it) }.size()
         }
         super.visitClass(classNode)

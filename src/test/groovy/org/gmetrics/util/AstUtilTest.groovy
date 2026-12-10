@@ -75,6 +75,41 @@ class AstUtilTest extends AbstractTestCase {
     }
 
     @Test
+	void testFindCompactConstructor() {
+        final RECORD_SOURCE = '''
+            record Point(int x, String label) {
+                static int count = 0
+                Point {
+                    assert x >= 0
+                }
+            }
+        '''
+        def constructorNode = AstUtil.findCompactConstructor(parseFirstClass(RECORD_SOURCE))
+        assert constructorNode
+        assert constructorNode.parameters*.name == ['x', 'label']
+        assert constructorNode.parameters*.type*.nameWithoutPackage == ['int', 'String']
+        assert constructorNode.declaringClass.name == 'Point'
+        assert constructorNode.lineNumber == 4
+        assert constructorNode.lastLineNumber == 6
+        assert constructorNode.code instanceof BlockStatement
+    }
+
+    @Test
+	void testFindCompactConstructor_ReturnsNull_RecordWithoutCompactConstructor() {
+        assert AstUtil.findCompactConstructor(parseFirstClass('record Point(int x) { }')) == null
+        assert AstUtil.findCompactConstructor(parseFirstClass('record Point(int x) { Point(int x) { this.x = x } }')) == null
+    }
+
+    @Test
+	void testFindCompactConstructor_ReturnsNull_ClassWithTupleConstructorPre() {
+        final CLASS_SOURCE = '''
+            @groovy.transform.TupleConstructor(pre = { assert true })
+            class Point { int x }
+        '''
+        assert AstUtil.findCompactConstructor(parseFirstClass(CLASS_SOURCE)) == null
+    }
+
+    @Test
 	void testGetMethodArguments_ConstructorWithinEnum() {
         def methodCall = methodCallNamed('methodCallWithinEnum')
         def args = AstUtil.getMethodArguments(methodCall)
@@ -283,6 +318,10 @@ class AstUtilTest extends AbstractTestCase {
 
     private MethodNode methodNamed(String name) {
         visitor.methodNodes[name]
+    }
+
+    private ClassNode parseFirstClass(String source) {
+        return new SourceString(source).ast.classes[0]
     }
 }
 
