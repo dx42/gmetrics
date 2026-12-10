@@ -89,6 +89,21 @@ class ClassLineCountMetricTest extends AbstractMetricTestCase {
     }
 
     @Test
+	void testApplyToClass_ReturnsNullForScriptWithMainMethod() {
+        // Groovy 4 parses this as a script; Groovy 5+ parses it as a class with no line number
+        final SOURCE = """
+            void main() {
+                println 'hi'
+            }
+            int helper(x) { x ? 1 : 2 }
+        """
+        def classNode = parseClass(SOURCE)
+        def results = metric.applyToClass(classNode, sourceCode)
+        log("results=$results")
+        assert results == null
+    }
+
+    @Test
 	void testApplyToPackage_ResultsForNoChildren() {
         assertApplyToPackage([], 0, 0)
     }
