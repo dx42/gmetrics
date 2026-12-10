@@ -2,14 +2,16 @@
 
 TODO Version 3.1.0 (???)
 -------------------------------------------------------------------------------------------
- - #33: Update build and CI to run against Groovy 4, Groovy 5 and Groovy 6.
+FIXES AND ENHANCEMENTS
  - #34: `XmlReportWriter`: Fix "Cannot read write-only property: metrics" error on Groovy 6.x.
- - #33: Use the Groovy 4 build of CodeNarc (`3.7.0-groovy-4.0`) for tests.
  - #35: `CyclomaticComplexityMetric` and `AbcMetric`: Count the cases of a `switch` expression on Groovy 6 (they were not counted). `AbcMetric`: Do not count the call generated for a `switch` expression on Groovy 4 and 5 as a branch. Known limitation: on Groovy 6+, `AbcMetric` does not count the `default` of a `switch` expression.
  - #35: `AbcMetric`, `CyclomaticComplexityMetric`, `MethodLineCountMetric` and `CrapMetric`: Calculate the metric for the `default` and `private` methods of an interface. On Groovy 5+ these interfaces were skipped. On Groovy 4 their `private` methods were skipped.
  - #35: `AbcMetric`, `CyclomaticComplexityMetric`, `MethodLineCountMetric`, `CrapMetric`, `CoberturaLineCoverageMetric` and `CoberturaBranchCoverageMetric`: Calculate the metric for the compact constructor of a record, e.g. `record Point(int x) { Point { assert x >= 0 } }`, as a constructor taking the record components. `MethodCountMetric`: Count the compact constructor. It was skipped because Groovy does not parse it as a constructor.
  - #35: `CyclomaticComplexityMetric` and `AbcMetric`: Treat the `==>` implication operator (Groovy 5+) like `&&` and `||`.
  - #35: `ClassLineCountMetric`: Do not report a value (it was 1) for a script file that declares a `main()` method on Groovy 5+, which Groovy parses as a class with no line number.
+INFRASTRUCTURE
+ - #33: Update build and CI to run against Groovy 4, Groovy 5 and Groovy 6.
+ - #33: Use the Groovy 4 build of CodeNarc (`3.7.0-groovy-4.0`) for tests.
  - #36: Normalize line endings of all text files to LF, and add a `.gitattributes` file to keep them that way (`gradlew.bat` stays CRLF).
 
 
