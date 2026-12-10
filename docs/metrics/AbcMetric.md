@@ -40,6 +40,10 @@
 
  * If a class field is initialized to a Closure (ClosureExpression), then that Closure is analyzed just like a method.
 
+ * A pattern variable in an `instanceof` check (Groovy 5+), e.g. `s` in `if (o instanceof String s)`,
+   counts as an assignment, as well as the `instanceof` counting as a condition. It binds a new
+   variable, so it scores the same as `if (o instanceof String) { String s = (String) o ... }`.
+
  * The `case` and `default` keywords are counted the same way in a `switch` statement and in a
    `switch` expression (e.g. `def size = switch (x) { case 1 -> 'small'; default -> 'large' }`),
    with one known limitation: when GMetrics runs with **Groovy 6 or later**, the `default` of a

@@ -404,6 +404,22 @@ class AbcMetric_MethodTest extends AbstractAbcMetricTest {
     }
 
     @Test
+	void testCalculate_CountsAssignmentForInstanceofPatternVariable() {
+        assumeFalse(GroovyVersion.isGroovyVersion4(), 'instanceof pattern matching requires Groovy 5+')
+        final SOURCE = """
+            def myMethod(o) {
+                if (o instanceof String s) {        // A=1, C=1
+                    return s
+                }
+                if (o instanceof Integer) {         // C=1
+                    return o
+                }
+            }
+        """
+        assertCalculateForMethod(SOURCE, [1, 0, 2])
+    }
+
+    @Test
 	void testCalculate_CountsConditionsForMultipleBooleanConditionals() {
         final SOURCE = """
             def myMethod(x = 0) {
