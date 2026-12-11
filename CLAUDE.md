@@ -26,6 +26,17 @@ Calculates and reports size and complexity metrics for Groovy source code. Writt
 - The release version is in both `build.gradle` and `src/main/resources/gmetrics-version.txt`.
 - `docs/` is the GitHub Pages site (Jekyll). CI checks it for broken links.
 
+## Publishing
+
+Publishing uses the `com.vanniktech.maven.publish` plugin to the Maven Central Portal. Credentials and signing keys are in `~/.gradle/gradle.properties` (never print that file).
+
+- **Snapshot:** temporarily set the version to the next `X.Y.Z-SNAPSHOT` in both `build.gradle` and `gmetrics-version.txt`, run `./gradlew publishToMavenCentral --no-configuration-cache`, then revert both files with `git checkout`. Don't commit the change. Check it at `https://central.sonatype.com/repository/maven-snapshots/org/gmetrics/GMetrics/X.Y.Z-SNAPSHOT/maven-metadata.xml`.
+- **Release:** the user commits the version change first ("Prepare for release X.Y.Z"), along with the CHANGELOG date and `docs/reports`. Check the tree is clean and pushed, and that the version is not already on Central. Run `./gradlew build --rerun-tasks`, then `./gradlew publishAndReleaseToMavenCentral --no-configuration-cache`. This cannot be undone. Check it at `https://repo1.maven.org/maven2/org/gmetrics/GMetrics/X.Y.Z/GMetrics-X.Y.Z.pom`.
+- **After a release, ask before each of these steps:**
+  1. **Tag:** create the tag `vX.Y.Z` on the release commit and push it with `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`. Existing tags are lightweight, not annotated.
+  2. **GitHub release:** run `gh release create vX.Y.Z build/libs/gmetrics-X.Y.Z.jar --verify-tag --title vX.Y.Z --latest --notes "See the Release Notes:
+https://github.com/dx42/gmetrics/blob/master/CHANGELOG.md"`. These notes match earlier releases. First check that the jar's sha1 matches Central's `GMetrics-X.Y.Z.jar.sha1`.
+
 ## CI
 
 `.github/workflows/build-with-gradle.yml` sets up JDK 8 and 17 and runs Groovy 4, 5 and 6 as separate steps. It uses `gradle/actions` v5; v6 requires accepting Gradle's proprietary Terms of Use, so don't upgrade it without asking.
