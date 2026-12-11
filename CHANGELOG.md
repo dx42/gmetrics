@@ -1,6 +1,6 @@
 # GMetrics Change Log
 
-TODO Version 3.1.0 (???)
+Version 3.1.0 (Dec 2026)
 -------------------------------------------------------------------------------------------
 FIXES AND ENHANCEMENTS
  - #34: `XmlReportWriter`: Fix "Cannot read write-only property: metrics" error on Groovy 6.x.
