@@ -9,6 +9,7 @@ FIXES AND ENHANCEMENTS
  - #35: `AbcMetric`, `CyclomaticComplexityMetric`, `MethodLineCountMetric`, `CrapMetric`, `CoberturaLineCoverageMetric` and `CoberturaBranchCoverageMetric`: Calculate the metric for the compact constructor of a record, e.g. `record Point(int x) { Point { assert x >= 0 } }`, as a constructor taking the record components. `MethodCountMetric`: Count the compact constructor. It was skipped because Groovy does not parse it as a constructor.
  - #35: `CyclomaticComplexityMetric` and `AbcMetric`: Treat the `==>` implication operator (Groovy 5+) like `&&` and `||`.
  - #35: `ClassLineCountMetric`: Do not report a value (it was 1) for a script file that declares a `main()` method on Groovy 5+, which Groovy parses as a class with no line number.
+ - #37: `AstUtil.isFinalVariable`: Do not throw `StringIndexOutOfBoundsException` for annotated variable declarations when the annotation is on an earlier line.
 INFRASTRUCTURE
  - #33: Update build and CI to run against Groovy 4, Groovy 5 and Groovy 6.
  - #33: Use the Groovy 4 build of CodeNarc (`3.7.0-groovy-4.0`) for tests.

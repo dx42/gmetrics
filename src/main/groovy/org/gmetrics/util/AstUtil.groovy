@@ -252,12 +252,18 @@ class AstUtil {
         }
         def variableExpressions = AstUtil.getVariableExpressions(declarationExpression)
         def variableExpression = variableExpressions[0]
-        def startOfDeclaration = declarationExpression.columnNumber
         def startOfVariableName = variableExpression.columnNumber
-        def sourceLine = sourceCode.lines[declarationExpression.lineNumber-1]
+        def lineNumber = variableExpression.lineNumber
+        if (lineNumber < 1 || lineNumber > sourceCode.lines.size()) {
+            return false
+        }
+        def startOfDeclaration = declarationExpression.lineNumber == lineNumber ?
+            declarationExpression.columnNumber : 1
+        def sourceLine = sourceCode.lines[lineNumber-1]
+        def end = Math.min(startOfVariableName-2, sourceLine.length()-1)
 
-        def modifiers = (startOfDeclaration >= 0 && startOfVariableName >= 0) ?
-            sourceLine[startOfDeclaration-1..startOfVariableName-2] : ''
+        def modifiers = (startOfDeclaration >= 1 && startOfVariableName >= 1 && end >= startOfDeclaration-1) ?
+            sourceLine[startOfDeclaration-1..end] : ''
         return modifiers.contains('final')
     }
 

@@ -292,6 +292,46 @@ class AstUtilTest extends AbstractTestCase {
         assert AstUtil.isClosureField(closureField)
     }
 
+    @Test
+    void testIsFinalVariable_AnnotatedDeclaration() {
+        final ANNOTATED_SOURCE = '''
+            class MyClass {
+                void otherMethod() {
+                    @Deprecated
+                    SomeVeryLongTypeName a
+                }
+            }
+        '''
+        def sourceCode = new SourceString(ANNOTATED_SOURCE)
+        def ast = sourceCode.ast
+        def testVisitor = new AstUtilTestVisitor()
+        ast.classes.each { classNode -> testVisitor.visitClass(classNode) }
+        def declaration = testVisitor.declarationExpressions.find { it.variableExpression.name == 'a' }
+        assert declaration != null
+
+        assert !AstUtil.isFinalVariable(declaration, sourceCode)
+    }
+
+    @Test
+    void testIsFinalVariable_AnnotatedFinalDeclaration() {
+        final ANNOTATED_SOURCE = '''
+            class MyClass {
+                void otherMethod() {
+                    @Deprecated
+                    final SomeVeryLongTypeName a
+                }
+            }
+        '''
+        def sourceCode = new SourceString(ANNOTATED_SOURCE)
+        def ast = sourceCode.ast
+        def testVisitor = new AstUtilTestVisitor()
+        ast.classes.each { classNode -> testVisitor.visitClass(classNode) }
+        def declaration = testVisitor.declarationExpressions.find { it.variableExpression.name == 'a' }
+        assert declaration != null
+
+        assert AstUtil.isFinalVariable(declaration, sourceCode)
+    }
+
     @BeforeEach
     void setUp() {
         visitor = new AstUtilTestVisitor()
